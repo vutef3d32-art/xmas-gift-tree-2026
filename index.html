@@ -1334,7 +1334,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
 
                 // 亮核推向纯白，边缘保留本色 —— 闪光感的关键
                 vec3 col = mix(vColor, vec3(1.0), pow(core, 4.0) * 0.55);
-                gl_FragColor = vec4(col * (0.55 + core * 0.9), a * 0.20 * uAlpha);
+                gl_FragColor = vec4(col * (0.55 + core * 0.9), a * 0.15 * uAlpha);
             }
         `;
 
@@ -1467,13 +1467,62 @@ html, body { touch-action: none; overscroll-behavior: none; }
             }
         }
 
+        // ---------- 分层冷杉树身：七层叠裙，深绿针叶托底，金粉光点只当灯闪 ----------
+        const FIR_TIERS = 7;
+        function firRadiusAt(t) {
+            const R = CONFIG.particles.treeRadius;
+            const k = Math.max(0, Math.min(FIR_TIERS - 1, Math.floor(t * FIR_TIERS)));
+            const t0 = k / FIR_TIERS, t1 = (k + 1) / FIR_TIERS;
+            const hF = (k === FIR_TIERS - 1) ? 0.98 : 1.32;
+            const u = (t - t0) / (t1 - t0);
+            const rBase = R * Math.pow(1 - t0, 0.94) * 0.80;
+            return Math.max(0.15, rBase * (1 - u / hF));
+        }
+        function createFir() {
+            const H = CONFIG.particles.treeHeight;
+            const R = CONFIG.particles.treeRadius;
+            const y0 = -H / 2;
+            const matA = new THREE.MeshStandardMaterial({
+                color: 0x124a30, roughness: 0.86, metalness: 0.05,
+                emissive: 0x062e1f, emissiveIntensity: 0.60,
+                flatShading: true, side: THREE.DoubleSide
+            });
+            const matB = new THREE.MeshStandardMaterial({
+                color: 0x1a5e3b, roughness: 0.80, metalness: 0.05,
+                emissive: 0x0a3a26, emissiveIntensity: 0.55,
+                flatShading: true, side: THREE.DoubleSide
+            });
+            const group = new THREE.Group();
+            for (let k = 0; k < FIR_TIERS; k++) {
+                const t0 = k / FIR_TIERS, t1 = (k + 1) / FIR_TIERS;
+                const baseY = y0 + t0 * H;
+                const rBase = R * Math.pow(1 - t0, 0.94) * 0.80;
+                const hF = (k === FIR_TIERS - 1) ? 0.98 : 1.32;
+                const h = (t1 - t0) * H * hF;
+                const geo = new THREE.ConeGeometry(rBase, h, 20, 1, true);
+                const m = new THREE.Mesh(geo, k % 2 ? matB : matA);
+                m.position.y = baseY + h / 2;
+                m.rotation.y = k * 0.7;
+                group.add(m);
+            }
+            const trunkH = 2.2;
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.36, 0.56, trunkH, 10),
+                new THREE.MeshStandardMaterial({ color: 0x3a2414, roughness: 0.95 })
+            );
+            trunk.position.y = y0 - trunkH / 2 + 0.8;
+            group.add(trunk);
+            mainGroup.add(group);
+            window.__firGroup = group;
+        }
+
         // ---------- 顶端五角星 ----------
         function starShape(outer, inner) {
             const shape = new THREE.Shape();
             const spikes = 5;
             for (let i = 0; i < spikes * 2; i++) {
                 const rad = (i % 2 === 0) ? outer : inner;
-                const ang = -Math.PI / 2 + (i * Math.PI) / spikes;
+                const ang = Math.PI / 2 + (i * Math.PI) / spikes;
                 const x = Math.cos(ang) * rad;
                 const y = Math.sin(ang) * rad;
                 if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
@@ -1539,16 +1588,14 @@ html, body { touch-action: none; overscroll-behavior: none; }
             baubleGroup = new THREE.Group();
             const N = IS_MOBILE ? 46 : 72;
             for (let i = 0; i < N; i++) {
-                const t = Math.pow(Math.random(), 0.92);
+                const t = 0.04 + Math.pow(Math.random(), 0.92) * 0.86;
                 const y = y0 + t * H;
-                const tierScale = 1 - 0.34 * ((t * 7) % 1);
-                let rMax = R * Math.pow(1 - t, 0.94) * tierScale;
-                if (rMax < 0.9) rMax = 0.9;
+                const rMax = firRadiusAt(t);
                 const a = Math.random() * Math.PI * 2;
-                const r = rMax * (0.88 + Math.random() * 0.12);
+                const r = rMax + 0.16 + Math.random() * 0.10;
 
                 const m = new THREE.Mesh(geo, Math.random() < 0.60 ? matRed : matGold);
-                const sc = (IS_MOBILE ? 0.17 : 0.20) + Math.random() * 0.14;
+                const sc = (IS_MOBILE ? 0.21 : 0.24) + Math.random() * 0.15;
                 m.scale.setScalar(sc);
                 m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
                 m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
@@ -1569,7 +1616,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             for (let i = 0; i < N; i++) {
                 const t = 0.05 + (i / (N - 1)) * 0.89;
                 const y = y0 + t * H;
-                const rM = R * Math.pow(1 - t, 0.94) * 0.73;
+                const rM = firRadiusAt(t) + 0.22;
                 const a = (t - 0.05) * turns * Math.PI * 2;
                 pts.push(new THREE.Vector3(Math.cos(a) * rM, y, Math.sin(a) * rM));
             }
@@ -1720,6 +1767,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             createStarfield();
             createNebula();
             createGround();
+            createFir();
 
             treeField = new TreeField(CONFIG.particles.count);
             mainGroup.add(treeField.points);
