@@ -831,12 +831,14 @@ html, body { touch-action: none; overscroll-behavior: none; }
         }
         const __CDN_BASE = [
             'https://cdn.jsdmirror.com/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
-            'https://cdn.jsdelivr.net/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
+            'https://testingcf.jsdelivr.net/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
+            'https://gcore.jsdelivr.net/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
+            'https://fastly.jsdelivr.net/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
             './vendor/'
         ];
         let THREE = null, __base = null;
         for (const b of __CDN_BASE) {
-            try { THREE = await __imp(b + 'three/core/three.module.js', 9000); __base = b; break; } catch (e) {}
+            try { THREE = await __imp(b + 'three/core/three.module.js', 12000); __base = b; break; } catch (e) {}
         }
         if (!THREE) { window.__threeFailed = '三维库没加载出来'; throw new Error('三维库没加载出来'); }
         const [__ec, __rp, __ub, __op, __re] = await Promise.all([
