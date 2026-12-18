@@ -829,20 +829,23 @@ html, body { touch-action: none; overscroll-behavior: none; }
             return Promise.race([import(u), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
         }
         const __CDN_BASE = [
-            'https://cdn.jsdelivr.net/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
             'https://cdn.jsdmirror.com/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
+            'https://cdn.jsdelivr.net/gh/vutef3d32-art/xmas-gift-tree-2026@main/vendor/',
             './vendor/'
         ];
         let THREE = null, __base = null;
         for (const b of __CDN_BASE) {
-            try { THREE = await __imp(b + 'three/core/three.module.js', 8000); __base = b; break; } catch (e) {}
+            try { THREE = await __imp(b + 'three/core/three.module.js', 9000); __base = b; break; } catch (e) {}
         }
-        if (!THREE) throw new Error('三维库没加载出来');
-        const { EffectComposer } = await __imp(__base + 'three/addons/postprocessing/EffectComposer.js', 8000);
-        const { RenderPass } = await __imp(__base + 'three/addons/postprocessing/RenderPass.js', 8000);
-        const { UnrealBloomPass } = await __imp(__base + 'three/addons/postprocessing/UnrealBloomPass.js', 8000);
-        const { OutputPass } = await __imp(__base + 'three/addons/postprocessing/OutputPass.js', 8000);
-        const { RoomEnvironment } = await __imp(__base + 'three/addons/environments/RoomEnvironment.js', 8000);
+        if (!THREE) { window.__threeFailed = '三维库没加载出来'; throw new Error('三维库没加载出来'); }
+        const [__ec, __rp, __ub, __op, __re] = await Promise.all([
+            __imp(__base + 'three/addons/postprocessing/EffectComposer.js', 12000),
+            __imp(__base + 'three/addons/postprocessing/RenderPass.js', 12000),
+            __imp(__base + 'three/addons/postprocessing/UnrealBloomPass.js', 12000),
+            __imp(__base + 'three/addons/postprocessing/OutputPass.js', 12000),
+            __imp(__base + 'three/addons/environments/RoomEnvironment.js', 12000)
+        ]);
+        const EffectComposer = __ec.EffectComposer, RenderPass = __rp.RenderPass, UnrealBloomPass = __ub.UnrealBloomPass, OutputPass = __op.OutputPass, RoomEnvironment = __re.RoomEnvironment;
 
         // ==========================================
         // PART 1: FIREWORKS（金 / 霞粉 / 丁香紫 / 银白）
@@ -2223,28 +2226,34 @@ html, body { touch-action: none; overscroll-behavior: none; }
             });
         })();
     </script>
-    <!-- 3D 模块看门狗：模块超时没跑起来时，把原因和办法说清楚 -->
+    <!-- 3D 模块看门狗：慢的话先提示在加载；太久没起来才给办法；起来了就自己消 -->
     <script>
     (function () {
-        var shown = null, ticks = 0;
+        var card = null, hint = null, ticks = 0;
         var timer = setInterval(function () {
             ticks++;
             if (window.startThreeEngine || window.__threeFailed) {
-                if (shown) { shown.remove(); shown = null; }
+                if (card) { card.remove(); card = null; }
+                if (hint) { hint.remove(); hint = null; }
                 clearInterval(timer);
                 return;
             }
-            if (ticks >= 40) {
-                clearInterval(timer);
-                shown = document.createElement('div');
-                shown.style.cssText = 'position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#0b0805;padding:24px;font-family:"Microsoft YaHei",system-ui,sans-serif;';
-                shown.innerHTML = '<div style="max-width:520px;padding:30px 32px;border-radius:14px;border:1px solid rgba(240,200,130,.3);background:rgba(24,17,10,.94);color:#a99f8d;font-size:14px;line-height:1.95">'
+            if (ticks === 6 && !hint) {
+                hint = document.createElement('div');
+                hint.style.cssText = 'position:fixed;left:0;right:0;bottom:28px;z-index:99997;text-align:center;font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:13px;letter-spacing:.1em;color:rgba(243,230,205,.72);pointer-events:none;';
+                hint.textContent = '树正在加载…';
+                document.body.appendChild(hint);
+            }
+            if (ticks >= 70 && !card) {
+                card = document.createElement('div');
+                card.style.cssText = 'position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#0b0805;padding:24px;font-family:"Microsoft YaHei",system-ui,sans-serif;';
+                card.innerHTML = '<div style="max-width:520px;padding:30px 32px;border-radius:14px;border:1px solid rgba(240,200,130,.3);background:rgba(24,17,10,.94);color:#a99f8d;font-size:14px;line-height:1.95">'
                     + '<div style="color:#f3e6cd;font-size:19px;margin-bottom:14px">树还没加载出来</div>'
                     + '<p>页面开了，但 3D 模块还没下完，多半是这会儿网太慢。</p>'
                     + '<p>先点<b style="color:#e8d9bd">刷新</b>再试一次；还不行就点右上角 <b style="color:#e8d9bd">…</b> 选「在浏览器打开」。</p>'
                     + '<p style="color:#7d7466;font-size:12.5px;margin-bottom:0">再不行截图发我。</p>'
                     + '</div>';
-                document.body.appendChild(shown);
+                document.body.appendChild(card);
             }
         }, 500);
     })();
