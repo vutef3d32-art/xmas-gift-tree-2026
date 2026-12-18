@@ -814,7 +814,8 @@ html, body { touch-action: none; overscroll-behavior: none; }
             window.closeGiftPanel = closeGiftPanel;
 
             window.onload = function () {
-                if (window.startThreeEngine) window.startThreeEngine();
+                if (window.__startThreeOnce) window.__startThreeOnce();
+                else if (window.startThreeEngine && !window.__threeStarted) { window.__threeStarted = true; window.startThreeEngine(); }
                 bootGift();
             };
             window.addEventListener('keydown', function (e) {
@@ -1028,6 +1029,11 @@ html, body { touch-action: none; overscroll-behavior: none; }
             document.body.appendChild(d);
         }
 
+        window.__startThreeOnce = function () {
+            if (window.__threeStarted) return;
+            window.__threeStarted = true;
+            window.startThreeEngine();
+        };
         window.startThreeEngine = function () {
             try {
             initThree();
@@ -2196,6 +2202,8 @@ html, body { touch-action: none; overscroll-behavior: none; }
             particleSystem.forEach(p => p.update(dt, STATE.mode, STATE.focusTarget));
             composer.render();
         }
+    
+        if (document.readyState === 'complete' && window.__startThreeOnce) window.__startThreeOnce();
     </script>
 <!-- 统一入口：返回版本选择 + H 键沉浸模式 -->
     <style>
