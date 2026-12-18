@@ -1334,7 +1334,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
 
                 // 亮核推向纯白，边缘保留本色 —— 闪光感的关键
                 vec3 col = mix(vColor, vec3(1.0), pow(core, 4.0) * 0.55);
-                gl_FragColor = vec4(col * (0.55 + core * 0.9), a * 0.15 * uAlpha);
+                gl_FragColor = vec4(col * (0.55 + core * 0.9), a * 0.30 * uAlpha);
             }
         `;
 
@@ -1352,31 +1352,31 @@ html, body { touch-action: none; overscroll-behavior: none; }
                 const pha = new Float32Array(count);
                 const dly = new Float32Array(count);
 
-                // 梦幻配色：绿是骨架，白/金是闪光，紫粉只做点缀
+                // 蓝白发光配色：深蓝打底、冰蓝撑形、白光当亮核，暖金只做零星点缀
                 const PAL = {
-                    deep: 0x3d2a10,
-                    pine: 0x8f6218,
-                    mid:  0xc98f2c,
-                    glow: 0xffdf9c,
-                    warm: 0xfffdf2,
-                    gold: 0xffc247,
-                    violet: 0xd8352c,
-                    rose: 0xff9a6e
+                    deep: 0x0b2466,
+                    pine: 0x1650b8,
+                    mid:  0x2f86ee,
+                    glow: 0x8fd4ff,
+                    warm: 0xffffff,
+                    gold: 0xbfe4ff,
+                    violet: 0xffc46b,
+                    rose: 0xffe6c0
                 };
 
                 const pickColor = (nearSurface) => {
                     const r = Math.random();
                     if (nearSurface) {
-                        if (r < 0.28) return PAL.mid;
-                        if (r < 0.50) return PAL.pine;
-                        if (r < 0.66) return PAL.warm;
-                        if (r < 0.84) return PAL.gold;
-                        if (r < 0.915) return PAL.glow;
+                        if (r < 0.24) return PAL.mid;
+                        if (r < 0.44) return PAL.pine;
+                        if (r < 0.62) return PAL.warm;
+                        if (r < 0.82) return PAL.gold;
+                        if (r < 0.92) return PAL.glow;
                         if (r < 0.972) return PAL.violet;
                         return PAL.rose;
                     }
-                    if (r < 0.45) return PAL.deep;
-                    if (r < 0.85) return PAL.pine;
+                    if (r < 0.40) return PAL.deep;
+                    if (r < 0.80) return PAL.pine;
                     return PAL.mid;
                 };
 
@@ -1418,7 +1418,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
 
                     // 尺寸：细碎光点为主，极少数是大颗闪光
                     let s;
-                    if (nearSurface) s = 2.0 + Math.random() * 2.0;
+                    if (nearSurface) s = 2.2 + Math.random() * 2.2;
                     else s = 1.0 + Math.random() * 0.9;
                     let c;
                     if (Math.random() < 0.009) {
@@ -1465,55 +1465,6 @@ html, body { touch-action: none; overscroll-behavior: none; }
                 const cur = TREE_UNIFORMS.uMorph.value;
                 TREE_UNIFORMS.uMorph.value += (target - cur) * Math.min(1, 1.9 * dt);
             }
-        }
-
-        // ---------- 分层冷杉树身：七层叠裙，深绿针叶托底，金粉光点只当灯闪 ----------
-        const FIR_TIERS = 7;
-        function firRadiusAt(t) {
-            const R = CONFIG.particles.treeRadius;
-            const k = Math.max(0, Math.min(FIR_TIERS - 1, Math.floor(t * FIR_TIERS)));
-            const t0 = k / FIR_TIERS, t1 = (k + 1) / FIR_TIERS;
-            const hF = (k === FIR_TIERS - 1) ? 0.98 : 1.32;
-            const u = (t - t0) / (t1 - t0);
-            const rBase = R * Math.pow(1 - t0, 0.94) * 0.80;
-            return Math.max(0.15, rBase * (1 - u / hF));
-        }
-        function createFir() {
-            const H = CONFIG.particles.treeHeight;
-            const R = CONFIG.particles.treeRadius;
-            const y0 = -H / 2;
-            const matA = new THREE.MeshStandardMaterial({
-                color: 0x124a30, roughness: 0.86, metalness: 0.05,
-                emissive: 0x062e1f, emissiveIntensity: 0.60,
-                flatShading: true, side: THREE.DoubleSide
-            });
-            const matB = new THREE.MeshStandardMaterial({
-                color: 0x1a5e3b, roughness: 0.80, metalness: 0.05,
-                emissive: 0x0a3a26, emissiveIntensity: 0.55,
-                flatShading: true, side: THREE.DoubleSide
-            });
-            const group = new THREE.Group();
-            for (let k = 0; k < FIR_TIERS; k++) {
-                const t0 = k / FIR_TIERS, t1 = (k + 1) / FIR_TIERS;
-                const baseY = y0 + t0 * H;
-                const rBase = R * Math.pow(1 - t0, 0.94) * 0.80;
-                const hF = (k === FIR_TIERS - 1) ? 0.98 : 1.32;
-                const h = (t1 - t0) * H * hF;
-                const geo = new THREE.ConeGeometry(rBase, h, 20, 1, true);
-                const m = new THREE.Mesh(geo, k % 2 ? matB : matA);
-                m.position.y = baseY + h / 2;
-                m.rotation.y = k * 0.7;
-                group.add(m);
-            }
-            const trunkH = 2.2;
-            const trunk = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.36, 0.56, trunkH, 10),
-                new THREE.MeshStandardMaterial({ color: 0x3a2414, roughness: 0.95 })
-            );
-            trunk.position.y = y0 - trunkH / 2 + 0.8;
-            group.add(trunk);
-            mainGroup.add(group);
-            window.__firGroup = group;
         }
 
         // ---------- 顶端五角星 ----------
@@ -1588,14 +1539,16 @@ html, body { touch-action: none; overscroll-behavior: none; }
             baubleGroup = new THREE.Group();
             const N = IS_MOBILE ? 46 : 72;
             for (let i = 0; i < N; i++) {
-                const t = 0.04 + Math.pow(Math.random(), 0.92) * 0.86;
+                const t = Math.pow(Math.random(), 0.92);
                 const y = y0 + t * H;
-                const rMax = firRadiusAt(t);
+                const tierScale = 1 - 0.34 * ((t * 7) % 1);
+                let rMax = R * Math.pow(1 - t, 0.94) * tierScale;
+                if (rMax < 0.9) rMax = 0.9;
                 const a = Math.random() * Math.PI * 2;
-                const r = rMax + 0.16 + Math.random() * 0.10;
+                const r = rMax * (0.88 + Math.random() * 0.12);
 
                 const m = new THREE.Mesh(geo, Math.random() < 0.60 ? matRed : matGold);
-                const sc = (IS_MOBILE ? 0.21 : 0.24) + Math.random() * 0.15;
+                const sc = (IS_MOBILE ? 0.17 : 0.20) + Math.random() * 0.14;
                 m.scale.setScalar(sc);
                 m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
                 m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
@@ -1616,7 +1569,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             for (let i = 0; i < N; i++) {
                 const t = 0.05 + (i / (N - 1)) * 0.89;
                 const y = y0 + t * H;
-                const rM = firRadiusAt(t) + 0.22;
+                const rM = R * Math.pow(1 - t, 0.94) * 0.73;
                 const a = (t - 0.05) * turns * Math.PI * 2;
                 pts.push(new THREE.Vector3(Math.cos(a) * rM, y, Math.sin(a) * rM));
             }
@@ -1625,7 +1578,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             // 灯带本体：细管，加色发光
             const tubeGeo = new THREE.TubeGeometry(curve, 640, 0.034, 6, false);
             const tubeMat = new THREE.MeshBasicMaterial({
-                color: 0xffb251, transparent: true, opacity: 0.27,
+                color: 0x8fc8ff, transparent: true, opacity: 0.30,
                 blending: THREE.AdditiveBlending, depthWrite: false, fog: false
             });
             ribbonTube = new THREE.Mesh(tubeGeo, tubeMat);
@@ -1641,7 +1594,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             const dGeo = new THREE.BufferGeometry();
             dGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
             const dMat = new THREE.PointsMaterial({
-                size: 0.30, map: GLOW_TEX, color: 0xffe6a8,
+                size: 0.30, map: GLOW_TEX, color: 0xe6f4ff,
                 transparent: true, opacity: 0.60,
                 blending: THREE.AdditiveBlending, depthWrite: false, fog: false
             });
@@ -1655,9 +1608,9 @@ html, body { touch-action: none; overscroll-behavior: none; }
         function createGround() {
             const H = CONFIG.particles.treeHeight;
             const tex = makeRadialTexture(256, [
-                [0.00, 'rgba(255,208,132,0.92)'],
-                [0.26, 'rgba(255,160,64,0.38)'],
-                [0.55, 'rgba(200,90,40,0.12)'],
+                [0.00, 'rgba(150,205,255,0.92)'],
+                [0.26, 'rgba(90,150,240,0.38)'],
+                [0.55, 'rgba(40,80,180,0.12)'],
                 [1.00, 'rgba(0,0,0,0)']
             ]);
             const plane = new THREE.Mesh(
@@ -1696,7 +1649,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
             geo.userData = { vel: vel };
             const mat = new THREE.PointsMaterial({
-                size: 0.38, map: GLOW_TEX, color: 0xffeec2,
+                size: 0.38, map: GLOW_TEX, color: 0xe8f4ff,
                 transparent: true, opacity: 0.32,
                 blending: THREE.AdditiveBlending, depthWrite: false, fog: false
             });
@@ -1741,9 +1694,9 @@ html, body { touch-action: none; overscroll-behavior: none; }
 
             const renderScene = new RenderPass(scene, camera);
             const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.0, 0.72, 0.0);
-            bloomPass.threshold = 0.50;
-            bloomPass.strength = 0.72;
-            bloomPass.radius = 0.62;
+            bloomPass.threshold = 0.38;
+            bloomPass.strength = 0.95;
+            bloomPass.radius = 0.70;
             composer = new EffectComposer(renderer);
             composer.addPass(renderScene);
             composer.addPass(bloomPass);
@@ -1767,14 +1720,13 @@ html, body { touch-action: none; overscroll-behavior: none; }
             createStarfield();
             createNebula();
             createGround();
-            createFir();
 
             treeField = new TreeField(CONFIG.particles.count);
             mainGroup.add(treeField.points);
 
             // 树心透出的暖光：让整棵树"从里面亮起来"，而不是只有表皮在闪
             const innerGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-                map: GLOW_TEX, color: 0xff9f45, transparent: true, opacity: 0.09,
+                map: GLOW_TEX, color: 0x4f9cff, transparent: true, opacity: 0.13,
                 blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false
             }));
             innerGlow.position.set(0, -2.0, -2.5);
@@ -1783,7 +1735,7 @@ html, body { touch-action: none; overscroll-behavior: none; }
             innerGlowSprite = innerGlow;
 
             const innerGlowCool = new THREE.Sprite(new THREE.SpriteMaterial({
-                map: GLOW_TEX, color: 0xffcf7a, transparent: true, opacity: 0.07,
+                map: GLOW_TEX, color: 0xa6d8ff, transparent: true, opacity: 0.10,
                 blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false
             }));
             innerGlowCool.position.set(0, -2.0, -3.0);
@@ -2295,8 +2247,8 @@ html, body { touch-action: none; overscroll-behavior: none; }
 
             if (ribbonTube) ribbonTube.material.opacity = 0.20 * solid;
             if (ribbonDots) ribbonDots.material.opacity = 0.60 * solid;
-            if (innerGlowSprite) innerGlowSprite.material.opacity = 0.10 * solid;
-            if (innerGlowSprite2) innerGlowSprite2.material.opacity = 0.07 * solid;
+            if (innerGlowSprite) innerGlowSprite.material.opacity = 0.13 * solid;
+            if (innerGlowSprite2) innerGlowSprite2.material.opacity = 0.10 * solid;
             if (baubleGroup) {
                 baubleMats[0].opacity = solid;
                 baubleMats[1].opacity = solid;
