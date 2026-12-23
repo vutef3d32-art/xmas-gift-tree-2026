@@ -1188,7 +1188,7 @@ body { background-color: #050408; }
         if (__cc) __cc.appendChild(treeCanvas); else document.body.appendChild(treeCanvas);
         const tctx = treeCanvas.getContext('2d');
 
-        const R_TREE = 0.38, R_GROUND = 1.45, CAM_D = 7.0;
+        const R_TREE = 0.38, R_GROUND = 1.42, CAM_D = 7.0, TURNS = 6.0;
         let VW = 0, VH = 0, DPR = 1, SCALE = 190, CX = 0, CY = 0, BASE_Y = 0;
         let cosY = 1, sinY = 0, cosE = 1, sinE = 0;
 
@@ -1206,11 +1206,11 @@ body { background-color: #050408; }
             return COLORS.length - 1;
         }
         function pal(arr, al) { return arr.map(function (h) { return addColor(h, al); }); }
-        const C_BODY_TOP = pal(['#ffd4e2', '#e89cba', '#f6c2d6', '#dc8fae'], 0.50);
-        const C_BODY_MID = pal(['#f6c2d6', '#fbd9de', '#e9a4c2', '#f2c8a8', '#e6b898'], 0.50);
-        const C_BODY_LOW = pal(['#ebc894', '#d9ac6a', '#f4dfbe', '#c9964e', '#e8b8c8'], 0.52);
-        const C_RIBBON = pal(['#ffffff', '#ffeaf3', '#fff2f7', '#ffdcea', '#fcd0e0', '#ffe6ee'], 0.96);
-        const C_GROUND = pal(['#e0b46c', '#eed49e', '#bd8c3a', '#f4e4c4', '#9c6b26', '#dfa850', '#cc9440'], 0.70);
+        const C_BODY_TOP = pal(['#ffe2ee', '#f7c8dc', '#fddbe8', '#f2bcd4'], 0.46);
+        const C_BODY_MID = pal(['#fdd8e4', '#ffe9ec', '#f6c2d6', '#fbdcc6', '#f3ceb2'], 0.46);
+        const C_BODY_LOW = pal(['#f6dab4', '#eac088', '#fbe8d0', '#e2b26c', '#f6cfd4'], 0.50);
+        const C_RIBBON = pal(['#fff3f7', '#ffe0ec', '#fbd0e2', '#ffffff', '#ffd6e6'], 0.66);
+        const C_GROUND = pal(['#e8c27e', '#f4dfb4', '#c99848', '#f8ecd4', '#a87732', '#e6b25e', '#d4a04c', '#fff0cc'], 0.62);
         const C_GLINT = ['#ffffff', '#fff4ea', '#ffd9e7', '#ffe0a0', '#ffcf7a'].map(addColor);
 
         const glints = [];
@@ -1227,56 +1227,67 @@ body { background-color: #050408; }
             glints.push({ x: x, y: y, z: z, sx: sc[0], sy: sc[1], sz: sc[2], s: size, ph: Math.random() * 6.283, sp: 2.2 + Math.random() * 4.5, w: !!warm });
         }
 
+        const ribbonPts = [];
+        function ribbonAng(f) { return f * TURNS * 6.2832 + 0.6; }
+        function ribbonRad(f) { return R_TREE * (0.05 + 0.92 * Math.pow(f, 0.95)) + 0.008; }
+        function ribbonY(f) { return 0.965 - 0.935 * f; }
         function buildTree() {
             var NM = IS_MOBILE;
-            var NB = NM ? 5000 : 7500, NR = NM ? 5200 : 7800, NG = NM ? 6000 : 8500, NGL = NM ? 150 : 260;
-            var i, t, ang, r, x, y, z, q, s, tt, dv, rs, TURNS = 5.0, near, set;
-            // 树身：锥面密粒子（细点，粉白→香槟金）
+            var NB = NM ? 7400 : 11000, NR = NM ? 4000 : 6400, NG = NM ? 8200 : 11500, NGL = NM ? 190 : 300;
+            var i, t, ang, r, x, y, z, s, f, rs, near, set, maxr, ringW;
+            // 螺旋丝带中心线：连续一条从顶星下面缠到底，6 圈
+            ribbonPts.length = 0;
+            for (i = 0; i <= 320; i++) {
+                f = i / 320;
+                ang = ribbonAng(f); rs = ribbonRad(f);
+                ribbonPts.push({ x: Math.cos(ang) * rs, z: Math.sin(ang) * rs, y: ribbonY(f) });
+            }
+            // 树身：锥体内部飘浮的粉白星尘
             for (i = 0; i < NB; i++) {
-                t = Math.pow(Math.random(), 0.82);
-                q = Math.random();
-                r = R_TREE * (1 - t) * (q < 0.42 ? 0.10 + 0.76 * Math.random() : 0.86 + 0.18 * Math.random());
+                t = Math.pow(Math.random(), 0.86);
+                y = 0.015 + t * 0.93;
+                maxr = R_TREE * (1 - y) * 0.97;
+                r = maxr * Math.pow(Math.random(), 0.55);
                 ang = Math.random() * 6.283;
-                x = Math.cos(ang) * r; z = Math.sin(ang) * r; y = t + (Math.random() - 0.5) * 0.012;
-                set = t < 0.26 ? C_BODY_LOW : (t < 0.64 ? C_BODY_MID : C_BODY_TOP);
-                addDot(set[(Math.random() * set.length) | 0], x, y, z, 0.0034 + Math.random() * 0.0038, 1.2 + Math.random() * 3.4);
+                x = Math.cos(ang) * r; z = Math.sin(ang) * r;
+                set = t < 0.26 ? C_BODY_LOW : (t < 0.62 ? C_BODY_MID : C_BODY_TOP);
+                addDot(set[(Math.random() * set.length) | 0], x, y, z, 0.0022 + Math.random() * 0.0032, 1.2 + Math.random() * 3.2);
             }
-            // 粗缎带：5 圈螺旋箍住树身，有厚度（像一圈圈粗绳箍着），边缘更密更亮
+            // 丝带星屑：粗粗一条毛茸茸的亮带（三角分布往中心聚）
             for (i = 0; i < NR; i++) {
-                s = Math.random();
-                tt = 0.02 + 0.92 * s;
-                ang = s * TURNS * 6.2832 + 0.55;
-                q = Math.random();
-                dv = (q < 0.5 ? ((Math.random() < 0.5 ? -1 : 1) * (0.55 + 0.45 * Math.random())) : (Math.random() * 2 - 1)) * (0.052 * (1 - 0.18 * s));
-                y = tt + dv;
-                rs = R_TREE * (1 - tt) + 0.016 + (Math.random() - 0.5) * 0.034;
-                ang += (Math.random() - 0.5) * 0.040;
-                x = Math.cos(ang) * rs; z = Math.sin(ang) * rs;
-                addDot(C_RIBBON[(Math.random() * C_RIBBON.length) | 0], x, y, z, 0.0042 + Math.random() * 0.0046, 1.5 + Math.random() * 3.8);
+                f = Math.random();
+                ang = ribbonAng(f) + (Math.random() - 0.5) * 0.09;
+                rs = ribbonRad(f) + (Math.random() + Math.random() - 1) * 0.034;
+                y = ribbonY(f) + (Math.random() + Math.random() - 1) * 0.050;
+                addDot(C_RIBBON[(Math.random() * C_RIBBON.length) | 0], Math.cos(ang) * rs, y, Math.sin(ang) * rs, 0.0022 + Math.random() * 0.0034, 1.4 + Math.random() * 3.4);
             }
-            // 地面星屑盘：细金粉，靠树底更密更亮
+            // 地面金粉盘：向树根聚拢 + 同心波纹，越往外越稀
             for (i = 0; i < NG; i++) {
-                r = R_TREE * 0.55 + (R_GROUND - R_TREE * 0.55) * Math.pow(Math.random(), 0.80);
+                do {
+                    r = R_TREE * 0.30 + (R_GROUND - R_TREE * 0.30) * Math.pow(Math.random(), 1.55);
+                    ringW = 0.42 + 0.58 * Math.pow(Math.cos(r * 42 + 0.4), 2);
+                } while (Math.random() > ringW);
                 ang = Math.random() * 6.283;
-                x = Math.cos(ang) * r; z = Math.sin(ang) * r; y = -0.004 + Math.random() * 0.010;
-                near = 1 - Math.min(1, (r - R_TREE * 0.55) / (R_GROUND - R_TREE * 0.55));
-                addDot(C_GROUND[(Math.random() * C_GROUND.length) | 0], x, y, z, 0.0026 + Math.random() * 0.0028 + near * 0.0012, 0.8 + Math.random() * 2.6);
+                x = Math.cos(ang) * r; z = Math.sin(ang) * r; y = -0.004 + Math.random() * 0.008;
+                near = 1 - Math.min(1, r / R_GROUND);
+                addDot(C_GROUND[(Math.random() * C_GROUND.length) | 0], x, y, z, 0.0020 + Math.random() * 0.0026 + near * 0.0014, 0.8 + Math.random() * 2.8);
             }
             // 闪亮大颗粒（丝带碎钻 / 地面金点 / 树身亮星）
             for (i = 0; i < NGL; i++) {
                 if (Math.random() < 0.50) {
-                    s = Math.random(); tt = 0.04 + 0.90 * s; ang = s * TURNS * 6.2832 + 0.55;
-                    rs = R_TREE * (1 - tt) + 0.020; y = tt + (Math.random() * 2 - 1) * 0.048;
-                    x = Math.cos(ang) * rs; z = Math.sin(ang) * rs;
-                    addGlint(C_GLINT[(Math.random() * 3) | 0], x, y, z, 0.0042 + Math.random() * 0.0038, false);
-                } else if (Math.random() < 0.60) {
-                    r = R_TREE * 0.6 + (R_GROUND * 0.94 - R_TREE * 0.6) * Math.pow(Math.random(), 0.8);
+                    f = Math.random(); ang = ribbonAng(f); rs = ribbonRad(f);
+                    y = ribbonY(f) + (Math.random() * 2 - 1) * 0.024;
+                    addGlint(C_GLINT[(Math.random() * 3) | 0], Math.cos(ang) * rs, y, Math.sin(ang) * rs, 0.0034 + Math.random() * 0.0030, false);
+                } else if (Math.random() < 0.62) {
+                    r = R_TREE * 0.35 + (R_GROUND * 0.88 - R_TREE * 0.35) * Math.pow(Math.random(), 1.35);
                     ang = Math.random() * 6.283; x = Math.cos(ang) * r; z = Math.sin(ang) * r; y = 0.006;
-                    addGlint(Math.random() < 0.5 ? C_GLINT[3] : C_GLINT[4], x, y, z, 0.0032 + Math.random() * 0.0024, true);
+                    addGlint(Math.random() < 0.5 ? C_GLINT[3] : C_GLINT[4], x, y, z, 0.0026 + Math.random() * 0.0022, true);
                 } else {
-                    t = Math.pow(Math.random(), 0.9); r = R_TREE * (1 - t) * (0.8 + 0.24 * Math.random());
-                    ang = Math.random() * 6.283; x = Math.cos(ang) * r; z = Math.sin(ang) * r; y = t;
-                    addGlint(C_GLINT[(Math.random() * 4) | 0], x, y, z, 0.0038 + Math.random() * 0.0032, false);
+                    t = Math.pow(Math.random(), 0.9); y = 0.015 + t * 0.93;
+                    maxr = R_TREE * (1 - y) * 0.96;
+                    r = maxr * Math.pow(Math.random(), 0.6);
+                    ang = Math.random() * 6.283; x = Math.cos(ang) * r; z = Math.sin(ang) * r;
+                    addGlint(C_GLINT[(Math.random() * 4) | 0], x, y, z, 0.0030 + Math.random() * 0.0028, false);
                 }
             }
         }
@@ -1299,11 +1310,11 @@ body { background-color: #050408; }
         // ---------- 背景星点 / 金尘 ----------
         const bgStars = [], bokehs = [], softSnows = [];
         function buildBg() {
-            var i, n = IS_MOBILE ? 540 : 760;
+            var i, n = IS_MOBILE ? 980 : 1300;
             bgStars.length = 0;
-            for (i = 0; i < n; i++) bgStars.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.5, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 2.4, vy: 3 + Math.random() * 10, vx: (Math.random() - 0.5) * 4, a: 0.25 + Math.random() * 0.58 });
+            for (i = 0; i < n; i++) bgStars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.7, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 2.4, vy: 3 + Math.random() * 10, vx: (Math.random() - 0.5) * 4, a: 0.28 + Math.random() * 0.60 });
             softSnows.length = 0;
-            for (i = 0; i < 26; i++) softSnows.push({ x: Math.random(), y: Math.random(), r: 1.6 + Math.random() * 3.8, ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 1.2, vy: 2 + Math.random() * 7, vx: (Math.random() - 0.5) * 3, a: 0.14 + Math.random() * 0.34 });
+            for (i = 0; i < 34; i++) softSnows.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 4.0, ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 1.2, vy: 2 + Math.random() * 7, vx: (Math.random() - 0.5) * 3, a: 0.14 + Math.random() * 0.36 });
             bokehs.length = 0;
             for (i = 0; i < 6; i++) bokehs.push({ x: Math.random(), y: Math.random(), r: 14 + Math.random() * 38, a: 0.04 + Math.random() * 0.05, vx: (Math.random() - 0.5) * 6, vy: -2 + Math.random() * 4, warm: Math.random() < 0.8, ph: Math.random() * 6.28 });
         }
@@ -1408,14 +1419,23 @@ body { background-color: #050408; }
             var gR = R_GROUND * SCALE * 1.0;
             tctx.save();
             tctx.translate(CX, BASE_Y);
-            tctx.scale(1, Math.max(0.12, sinE * 1.1));
+            tctx.scale(1, Math.max(0.12, sinE * 1.8));
             var rg2 = tctx.createRadialGradient(0, 0, 0, 0, 0, gR);
-            rg2.addColorStop(0, 'rgba(255,214,140,' + (0.18 * bright).toFixed(3) + ')');
-            rg2.addColorStop(0.5, 'rgba(255,196,112,' + (0.08 * bright).toFixed(3) + ')');
-            rg2.addColorStop(1, 'rgba(255,180,90,0)');
+            rg2.addColorStop(0, 'rgba(255,222,150,' + (0.34 * bright).toFixed(3) + ')');
+            rg2.addColorStop(0.35, 'rgba(255,198,114,' + (0.15 * bright).toFixed(3) + ')');
+            rg2.addColorStop(0.7, 'rgba(255,172,82,' + (0.05 * bright).toFixed(3) + ')');
+            rg2.addColorStop(1, 'rgba(255,160,70,0)');
             tctx.fillStyle = rg2;
             tctx.fillRect(-gR, -gR, gR * 2, gR * 2);
             tctx.restore();
+            // 树根中心的暖金光核
+            var coreR = SCALE * 0.42;
+            var cg = tctx.createRadialGradient(CX, BASE_Y, 0, CX, BASE_Y, coreR);
+            cg.addColorStop(0, 'rgba(255,236,186,' + (0.30 * bright).toFixed(3) + ')');
+            cg.addColorStop(0.5, 'rgba(255,206,130,' + (0.10 * bright).toFixed(3) + ')');
+            cg.addColorStop(1, 'rgba(255,190,100,0)');
+            tctx.fillStyle = cg;
+            tctx.fillRect(CX - coreR, BASE_Y - coreR, coreR * 2, coreR * 2);
             var hcx = CX, hcy = CY + SCALE * 0.02, hr = SCALE * 0.62;
             var hg = tctx.createRadialGradient(hcx, hcy, 0, hcx, hcy, hr);
             hg.addColorStop(0, 'rgba(255,224,234,' + (0.09 * bright).toFixed(3) + ')');
@@ -1447,10 +1467,49 @@ body { background-color: #050408; }
                     if (px < -6 || px > VW + 6 || py < -6 || py > VH + 6) continue;
                     tw = 0.5 + 0.5 * Math.sin(t * p.sp + p.ph);
                     size = p.s * persp * SCALE * (0.55 + 0.75 * tw);
-                    if (size < 0.75) size = 0.75;
+                    if (size < 0.55) size = 0.55;
                     tctx.rect(px - size * 0.5, py - size * 0.5, size, size);
                 }
                 tctx.fill();
+            }
+            // 螺旋丝带：连续发光带（外晕 / 中光 / 亮芯 三层叠加），背面稍暗
+            if (ribbonPts.length > 1 && me < 0.6) {
+                var rAlpha = Math.max(0.04, Math.min(1, bright)) * (1 - me / 0.6);
+                var rLayers = [
+                    { w: 0.220, col: '255,140,185', aF: 0.028, aB: 0.015 },
+                    { w: 0.130, col: '255,180,212', aF: 0.085, aB: 0.045 },
+                    { w: 0.082, col: '255,215,234', aF: 0.17, aB: 0.09 },
+                    { w: 0.048, col: '255,244,250', aF: 0.34, aB: 0.16 }
+                ];
+                tctx.lineCap = 'round';
+                tctx.lineJoin = 'round';
+                for (var ly = 0; ly < rLayers.length; ly++) {
+                    var LY = rLayers[ly];
+                    for (var face = 0; face < 2; face++) {
+                        tctx.beginPath();
+                        var pen = false;
+                        for (j = 0; j < ribbonPts.length; j++) {
+                            p = ribbonPts[j];
+                            yy = p.y - 0.5;
+                            rx = p.x * cosY + p.z * sinY;
+                            rz0 = -p.x * sinY + p.z * cosY;
+                            ry = yy * cosE - rz0 * sinE;
+                            rz = yy * sinE + rz0 * cosE;
+                            persp = CAM_D / (CAM_D - rz);
+                            px = CX + rx * persp * SCALE;
+                            py = CY - ry * persp * SCALE;
+                            if ((face === 0) === (rz0 >= 0)) {
+                                if (!pen) { tctx.moveTo(px, py); pen = true; }
+                                else tctx.lineTo(px, py);
+                            } else pen = false;
+                        }
+                        tctx.lineWidth = Math.max(1, LY.w * SCALE);
+                        tctx.strokeStyle = 'rgba(' + LY.col + ',' + (face === 0 ? LY.aF : LY.aB).toFixed(3) + ')';
+                        tctx.globalAlpha = rAlpha;
+                        tctx.stroke();
+                    }
+                }
+                tctx.globalAlpha = Math.max(0.04, Math.min(1, bright));
             }
             // 闪亮大颗粒
             tctx.fillStyle = '#fff';
@@ -1475,14 +1534,14 @@ body { background-color: #050408; }
             tctx.globalAlpha = 1;
 
             // 4. 顶星
-            var topY = 1.06;
+            var topY = 1.02;
             yy = topY - 0.5; rz = yy * sinE; ry = yy * cosE;
             persp = CAM_D / (CAM_D - rz);
             var sxp = CX, syp = CY - ry * persp * SCALE;
             var pulse = 0.86 + 0.14 * Math.sin(t * 2.2);
             var flick = 0.92 + 0.08 * Math.sin(t * 7.3);
             var dimS = 1 - 0.55 * focusDim;
-            var haloR = SCALE * 0.11 * pulse;
+            var haloR = SCALE * 0.155 * pulse;
             tctx.globalAlpha = dimS;
             var sg = tctx.createRadialGradient(sxp, syp, 0, sxp, syp, haloR);
             sg.addColorStop(0, 'rgba(255,250,232,0.95)');
@@ -1499,7 +1558,7 @@ body { background-color: #050408; }
             tctx.save();
             tctx.translate(sxp, syp);
             tctx.rotate(Math.sin(t * 0.6) * 0.08);
-            var R1 = SCALE * 0.052 * pulse * flick, R2 = R1 * 0.42;
+            var R1 = SCALE * 0.062 * pulse * flick, R2 = R1 * 0.42;
             tctx.beginPath();
             for (k = 0; k < 10; k++) {
                 ang2 = -Math.PI / 2 + k * Math.PI / 5;
@@ -1510,7 +1569,7 @@ body { background-color: #050408; }
             tctx.closePath();
             tctx.shadowColor = 'rgba(255,226,152,0.95)';
             tctx.shadowBlur = R1 * 1.3;
-            tctx.fillStyle = '#fffbea';
+            tctx.fillStyle = '#fff7dc';
             tctx.fill();
             tctx.shadowBlur = 0;
             tctx.restore();
@@ -1993,7 +2052,7 @@ body { background-color: #050408; }
                 STATE.rotation.x *= 0.994;
             }
             cosY = Math.cos(STATE.rotation.y); sinY = Math.sin(STATE.rotation.y);
-            var E = 0.22 + Math.max(-0.2, Math.min(0.35, STATE.rotation.x));
+            var E = 0.28 + Math.max(-0.2, Math.min(0.35, STATE.rotation.x));
             cosE = Math.cos(E); sinE = Math.sin(E);
 
             drawTreeScene(dt, t);
