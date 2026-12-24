@@ -3,40 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#05030b">
+<meta name="theme-color" content="#010103">
 <title>Merry Christmas · 为你点亮一棵圣诞树</title>
 <link rel="icon" href="data:,">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{width:100%;height:100%;overflow:hidden;background:#05030b;
+  html,body{width:100%;height:100%;overflow:hidden;background:#010103;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
     user-select:none;-webkit-user-select:none;touch-action:none;}
   :root{--accent:#9d8cff;--accent-rgb:157,140,255;}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;}
 
   /* ---------- intro ---------- */
-  #intro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    cursor:pointer;transition:opacity .6s ease, visibility .6s;opacity:1;visibility:visible;padding-bottom:4vh;}
+  #intro{position:fixed;inset:0;z-index:5;cursor:pointer;transition:opacity .6s ease, visibility .6s;opacity:1;visibility:visible;}
   #intro.gone{opacity:0;visibility:hidden;pointer-events:none;}
-  #intro .orb{width:180px;height:180px;border-radius:50%;pointer-events:none;position:relative;
-    background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(214,196,255,.72) 5%, rgba(150,110,255,.30) 14%, rgba(110,70,230,.10) 32%, rgba(60,30,140,0) 62%);
-    animation:orbPulse 2.6s ease-in-out infinite;}
-  #intro .orb::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;
-    background:radial-gradient(circle,#ffffff 0%,#ece2ff 55%,#c9b8ff 100%);box-shadow:0 0 18px 4px rgba(220,205,255,.85),0 0 46px 14px rgba(150,110,255,.45);}
-  @keyframes orbPulse{0%,100%{transform:scale(1);opacity:.92;}50%{transform:scale(1.12);opacity:1;}}
-  #intro h1{margin-top:-6px;font-size:clamp(22px,3.3vw,40px);font-weight:500;letter-spacing:.20em;text-indent:.20em;color:#f5f0ff;
-    text-shadow:0 0 22px rgba(190,160,255,.55),0 0 60px rgba(140,100,255,.25);white-space:nowrap;}
-  #intro p{margin-top:18px;font-size:clamp(11px,1.35vw,15px);letter-spacing:.16em;text-indent:.16em;color:rgba(198,190,226,.52);}
+  #intro .orb{position:absolute;left:50%;top:44.1%;width:44vmax;height:44vmax;max-width:900px;max-height:900px;transform:translate(-50%,-50%);
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle closest-side, rgba(215,200,230,.92) 0%, rgba(140,124,160,.86) 1.6%, rgba(112,96,128,.85) 2.3%, rgba(100,88,115,.86) 3.4%, rgba(74,64,90,.86) 4.6%, rgba(48,37,62,.86) 6.9%, rgba(42,28,56,.88) 9.2%, rgba(32,19,41,.88) 13.8%, rgba(26,14,30,.90) 18.4%, rgba(18,10,24,.90) 25.3%, rgba(17,9,23,.92) 34.5%, rgba(14,8,20,.85) 46%, rgba(10,7,16,.45) 62%, rgba(8,6,13,.12) 80%, rgba(8,6,13,0) 100%);
+    animation:orbPulse 3.2s ease-in-out infinite;}
+  #intro .orb::after{content:"";position:absolute;left:50%;top:50%;width:clamp(14px,.96vw,19px);height:clamp(14px,.96vw,19px);transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,#dcd4e6 0%,#d0c6da 62%,#beb2cc 100%);}
+  @keyframes orbPulse{0%,100%{opacity:.94;}50%{opacity:1;}}
+  #intro h1{position:absolute;left:0;right:0;top:51.4%;transform:translateY(-50%);text-align:center;
+    font-family:"Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    font-size:clamp(22px,1.62vw,32px);font-weight:600;letter-spacing:.175em;text-indent:.175em;color:#d8cbd8;
+    text-shadow:0 0 16px rgba(170,140,200,.35),0 0 40px rgba(120,80,170,.15);white-space:nowrap;line-height:1.1;}
+  #intro p{position:absolute;left:0;right:0;top:55.7%;transform:translateY(-50%);text-align:center;
+    font-size:clamp(11px,.92vw,18px);font-weight:300;letter-spacing:.03em;color:rgba(212,198,218,.52);white-space:nowrap;line-height:1;}
 
   /* ---------- top-right buttons ---------- */
-  #topbar{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:30;display:flex;gap:10px;}
-  #topbar button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.055);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#ddd6f0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  #topbar{position:fixed;top:max(clamp(8px,.55vw,10px),env(safe-area-inset-top));right:clamp(10px,.8vw,15px);z-index:30;display:flex;gap:clamp(6px,.52vw,10px);}
+  #topbar button{width:clamp(34px,2.25vw,44px);height:clamp(34px,2.25vw,44px);border-radius:28%;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.045);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#d5cfdf;cursor:pointer;display:flex;align-items:center;justify-content:center;
     transition:background .2s,opacity .2s,transform .15s;}
   #topbar button:active{transform:scale(.92);}
   #topbar button.off{opacity:.42;}
-  #topbar button.on{background:rgba(var(--accent-rgb),.22);border-color:rgba(var(--accent-rgb),.5);color:#fff;}
-  #topbar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  #topbar button.on{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.13);color:#fff;}
+  #topbar svg{width:clamp(13px,.75vw,15px);height:clamp(13px,.75vw,15px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 
   /* ---------- dedication ---------- */
   #ded{position:fixed;top:max(18px,env(safe-area-inset-top));left:18px;z-index:8;pointer-events:none;opacity:0;transition:opacity 1s;}
@@ -117,7 +120,7 @@
 <div id="topbar">
   <button id="btnMusic" title="音乐" aria-label="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
   <button id="btnFull" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button id="btnPal" title="颜色" aria-label="颜色"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 12h3M13 12h7M4 17h7M17 17h3"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg></button>
+  <button id="btnPal" title="颜色" aria-label="颜色"><svg viewBox="0 0 24 24"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg></button>
 </div>
 <div id="dock">
   <button class="dbtn" data-p="pal">颜色</button>
@@ -244,7 +247,7 @@
   var N_RIB = IS_M ? 4200 : 6200;
   var N_GND = IS_M ? 5200 : 7000;
   var N_GLI = IS_M ? 180 : 280;
-  var N_STAR = IS_M ? 420 : 620;
+  var N_STAR = IS_M ? 170 : 300;
   var N_SNOW = IS_M ? 110 : 160;
   var N_SNOW_B = IS_M ? 260 : 340;
 
@@ -406,19 +409,18 @@
   // 背景星 / 雪 / 流星 / 烟花 数组
   var bgStars = [], snows = [], snowBurst = [], meteors = [], rockets = [], sparks = [], nebGrads = [];
   var NEB_DEFS = [
-    { x: 0.72, y: 0.24, r: 0.55, a: 0.13 },
-    { x: 0.24, y: 0.36, r: 0.62, a: 0.12 },
-    { x: 0.52, y: 0.86, r: 0.55, a: 0.07 },
-    { x: 0.12, y: 0.82, r: 0.50, a: 0.08 }
+    { x: 0.50, y: 0.441, r: 0.75, a: 0.10 }
   ];
   function buildBg() {
     var i;
     bgStars.length = 0;
     for (i = 0; i < N_STAR; i++) {
+      var bt = Math.random();
       bgStars.push({
-        x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, ph: Math.random() * 6.28,
+        x: Math.random(), y: Math.random(), r: 0.45 + Math.random() * 0.9, ph: Math.random() * 6.28,
         sp: 0.5 + Math.random() * 2.2, a: 0.25 + Math.random() * 0.62,
-        big: Math.random() < 0.06
+        big: Math.random() < 0.045,
+        tier: bt < 0.55 ? 0 : (bt < 0.88 ? 1 : 2)
       });
     }
     snows.length = 0;
@@ -431,17 +433,13 @@
     }
   }
   function buildNebula() {
-    var pal = state.pal;
     nebGrads = [];
-    if (!ctx || !VW || !state.pal || !state.pal.nebula) return;
-    for (var i = 0; i < NEB_DEFS.length; i++) {
-      var d = NEB_DEFS[i], rgb = pal.nebula[i % pal.nebula.length];
-      var g = ctx.createRadialGradient(VW * d.x, VH * d.y, 0, VW * d.x, VH * d.y, Math.max(VW, VH) * d.r);
-      g.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + d.a + ')');
-      g.addColorStop(0.5, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (d.a * 0.35) + ')');
-      g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
-      nebGrads.push(g);
-    }
+    if (!ctx || !VW || !state.pal) return;
+    var g = ctx.createRadialGradient(VW * 0.50, VH * 0.441, 0, VW * 0.50, VH * 0.441, Math.max(VW, VH) * 0.62);
+    g.addColorStop(0, 'rgba(100,100,225,0.048)');
+    g.addColorStop(0.45, 'rgba(100,100,225,0.036)');
+    g.addColorStop(1, 'rgba(100,100,225,0)');
+    nebGrads.push(g);
   }
 
   // ======================================================
@@ -875,7 +873,7 @@
     // ---- 1. 夜空 ----
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#04020a';
+    ctx.fillStyle = '#010103';
     ctx.fillRect(0, 0, VW, VH);
     ctx.globalCompositeOperation = 'lighter';
     for (i = 0; i < nebGrads.length; i++) {
@@ -884,28 +882,35 @@
       ctx.fillRect(0, 0, VW, VH);
     }
     ctx.globalAlpha = 1;
-    // 背景星点：按两种亮度批画
-    var starFill1 = 'rgba(232,224,255,0.85)', starFill2 = 'rgba(255,255,255,0.9)';
-    for (var pass = 0; pass < 2; pass++) {
+    // 背景星点：小圆点，三档亮度
+    var starCols = ['rgba(186,182,224,0.50)', 'rgba(228,224,250,0.80)', 'rgba(255,253,255,0.95)'];
+    for (var pass = 0; pass < 3; pass++) {
       ctx.beginPath();
       for (i = 0; i < bgStars.length; i++) {
         var b = bgStars[i];
-        if ((pass === 1) !== b.big) continue;
-        var tw = 0.35 + 0.65 * Math.abs(Math.sin(t * b.sp + b.ph));
-        var rr = b.big ? (b.r * 1.9 * tw + 0.8) : (b.r * (0.55 + 0.6 * tw));
-        ctx.rect(b.x * VW - rr / 2, b.y * VH - rr / 2, rr, rr);
+        if (b.big || b.tier !== pass) continue;
+        var tw = 0.55 + 0.45 * Math.abs(Math.sin(t * b.sp + b.ph));
+        var rr = b.r * (0.7 + 0.5 * tw);
+        ctx.moveTo(b.x * VW + rr, b.y * VH);
+        ctx.arc(b.x * VW, b.y * VH, rr, 0, 6.2832);
       }
-      ctx.fillStyle = pass === 1 ? starFill2 : starFill1;
+      ctx.fillStyle = starCols[pass];
       ctx.fill();
     }
-    // 大星的柔光
+    // 大星：柔光 + 亮芯
     ctx.globalCompositeOperation = 'lighter';
     for (i = 0; i < bgStars.length; i++) {
       var bs = bgStars[i];
       if (!bs.big) continue;
-      var ba = 0.20 + 0.26 * Math.abs(Math.sin(t * bs.sp * 0.7 + bs.ph));
+      var ba = 0.16 + 0.28 * Math.abs(Math.sin(t * bs.sp * 0.7 + bs.ph));
+      var bgR = 6 + bs.r * 4.5;
       ctx.globalAlpha = ba;
-      ctx.drawImage(spriteWhite, bs.x * VW - 14, bs.y * VH - 14, 28, 28);
+      ctx.drawImage(spriteWhite, bs.x * VW - bgR, bs.y * VH - bgR, bgR * 2, bgR * 2);
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(bs.x * VW, bs.y * VH, bs.r * 0.85, 0, 6.2832);
+      ctx.fillStyle = 'rgba(250,247,255,0.92)';
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
 
@@ -1037,7 +1042,7 @@
       if (phase === 'reveal' && revT < 1.15) {
         var u = clamp(revT / 1.15, 0, 1);
         var eu = smooth(u);
-        var ox0 = VW / 2, oy0 = VH * 0.42;
+        var ox0 = VW / 2, oy0 = VH * 0.441;
         var px = ox0 + (starSX - ox0) * eu;
         var py = oy0 + (starSY - oy0) * eu;
         var oR = scNow * (0.22 - 0.12 * eu);
@@ -1169,7 +1174,7 @@
     var ac = hexToRgb(state.pal.accent);
     document.documentElement.style.setProperty('--accent', state.pal.accent);
     document.documentElement.style.setProperty('--accent-rgb', ac[0] + ',' + ac[1] + ',' + ac[2]);
-    var th = document.querySelector('meta[name=theme-color]'); if (th) th.setAttribute('content', '#05030b');
+    var th = document.querySelector('meta[name=theme-color]'); if (th) th.setAttribute('content', '#010103');
     buildStyles(state.pal);
     buildTree(state.pal);
     buildNebula();
